@@ -1,0 +1,155 @@
+/* ============================================
+   ☕ Café Mania - Design System 2D 
+   Aplicando princípios da Skill 2D:
+   - Sprite Atlas (CSS sprites combinados)
+   - Layering (z-order por camadas)
+   - Animação (squash/stretch, antecipação)
+   - Tilemap (chão em grid modulado)
+   - "Cada pixel deve comunicar"
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap');
+
+/* === RESET === */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body, #root { width:100%; height:100%; overflow:hidden; font-family:'Fredoka','Segoe UI',sans-serif; -webkit-font-smoothing:antialiased; }
+body { background:#2c1810; color:#333; }
+button { font-family:inherit; cursor:pointer; }
+
+/* === LAYER SYSTEM (z-order claro como um tilemap) === */
+:root {
+  --layer-bg: 0;
+  --layer-wall: 1;
+  --layer-furniture: 2;
+  --layer-character: 3;
+  --layer-effect: 4;
+  --layer-ui: 5;
+  --layer-hud: 10;
+  --layer-modal: 50;
+
+  /* Café Mania Palette - vibrante/cartunesco */
+  --sky: #7EC8E3;
+  --sky-gradient: linear-gradient(180deg, #7EC8E3 0%, #B5DFF5 100%);
+  --wall-light: #FFE8C8;
+  --wall-dark: #F0D4A8;
+  --wall-shadow: #D4A870;
+  --floor-a: #E8C07A;
+  --floor-b: #DBAF65;
+  --kitchen-bg: #F5EDE0;
+  --wood-light: #C8956B;
+  --wood-medium: #A0724A;
+  --wood-dark: #7A5232;
+  --stove-metal: #B8B8B8;
+  --stove-dark: #888;
+  --counter-wood: #8B5E3C;
+  --table-top: #DEB887;
+  --chair-wood: #B8864E;
+  --grass: #6EB257;
+  --gold: #FFD700;
+  --coin-orange: #F59E0B;
+  --emerald: #2ECC71;
+  --ruby: #E74C3C;
+  --purple: #9B59B6;
+  --info-blue: #3498DB;
+}
+
+/* ============================================
+   ANIMAÇÕES 2D — Com Squash/Stretch e Antecipação
+   (Princípios: squash & stretch, anticipation, follow-through)
+   ============================================ */
+
+/* --- Sprite básicos --- */
+@keyframes idle { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
+@keyframes idleSlow { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-1px)} }
+
+/* --- Squash & Stretch (impacto) --- */
+@keyframes squashBounce {
+  0%{transform:scaleX(1) scaleY(1)}
+  15%{transform:scaleX(0.95) scaleY(1.08)} /* anticipation: squash down */
+  30%{transform:scaleX(1.04) scaleY(0.92) translateY(-8px)} /* stretch up */
+  50%{transform:scaleX(1) scaleY(1) translateY(-6px)}
+  65%{transform:scaleX(1.02) scaleY(0.98) translateY(0)} /* land squash */
+  80%{transform:scaleX(0.98) scaleY(1.02) translateY(-2px)} /* follow-through */
+  100%{transform:scaleX(1) scaleY(1)}
+}
+
+/* --- Walk cycle --- */
+@keyframes walkRight {
+  0%{transform:translateX(0) scaleY(1)} 
+  25%{transform:translateX(4px) scaleY(0.97)}
+  50%{transform:translateX(0) scaleY(1)} 
+  75%{transform:translateX(-4px) scaleY(0.97)}
+  100%{transform:translateX(0) scaleY(1)}
+}
+
+/* --- Cooking steam (with anticipation) --- */
+@keyframes steam {
+  0%{transform:translateY(0) scale(0.8);opacity:0}
+  10%{transform:translateY(0) scale(1);opacity:0.5} /* appear */
+  50%{transform:translateY(-14px) scale(1.2) translateX(3px);opacity:0.3}
+  100%{transform:translateY(-26px) scale(0.7) translateX(-2px);opacity:0}
+}
+@keyframes steamAlt {
+  0%{transform:translateY(0) scale(0.8);opacity:0}
+  10%{transform:translateY(0) scale(1);opacity:0.4}
+  50%{transform:translateY(-12px) scale(1.1) translateX(-4px);opacity:0.25}
+  100%{transform:translateY(-22px) scale(0.6) translateX(3px);opacity:0}
+}
+
+/* --- UI animations --- */
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes slideUp { from{transform:translateY(24px);opacity:0} to{transform:translateY(0);opacity:1} }
+@keyframes slideDown { from{transform:translateY(-16px);opacity:0} to{transform:translateY(0);opacity:1} }
+@keyframes slideInRight { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes slideOutRight { from{transform:translateX(0);opacity:1} to{transform:translateX(120%);opacity:0} }
+@keyframes popIn { 0%{transform:scale(0);opacity:0} 60%{transform:scale(1.12)} 80%{transform:scale(0.95)} 100%{transform:scale(1);opacity:1} }
+@keyframes coinFly { 0%{transform:translateY(0) scale(1);opacity:1} 100%{transform:translateY(-55px) scale(0.4);opacity:0} }
+@keyframes heartFloat { 0%{transform:translateY(0) scale(1);opacity:1} 100%{transform:translateY(-28px) scale(1.2);opacity:0} }
+
+/* --- Character emotions --- */
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-3px) rotate(-2deg)} 60%{transform:translateX(3px) rotate(2deg)} }
+@keyframes angryShake { 0%,100%{transform:rotate(0)} 15%{transform:rotate(-4deg) scale(1.05)} 45%{transform:rotate(4deg) scale(1.05)} 75%{transform:rotate(-2deg)} }
+@keyframes happyBounce { 0%{transform:scaleX(1) scaleY(1)} 25%{transform:scaleX(0.92) scaleY(1.1) translateY(-5px)} 50%{transform:scaleX(1.05) scaleY(0.95)} 100%{transform:scaleX(1) scaleY(1)} }
+@keyframes eating { 0%,100%{transform:scaleY(1)} 30%{transform:scaleY(0.96) scaleX(1.04)} 60%{transform:scaleY(1.03) scaleX(0.97)} }
+@keyframes wobble { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-1.5deg)} 75%{transform:rotate(1.5deg)} }
+@keyframes enterWalk { from{transform:translateX(-50px);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes exitRight { from{transform:translateX(0);opacity:1} to{transform:translateX(50px);opacity:0} }
+
+/* --- Environment --- */
+@keyframes cloudDrift { 0%{transform:translateX(0)} 100%{transform:translateX(30px)} }
+@keyframes treeSway { 0%,100%{transform:rotate(0)} 50%{transform:rotate(1.5deg)} }
+@keyframes sparkle { 0%,100%{opacity:0;transform:scale(0.5)} 50%{opacity:1;transform:scale(1.1)} }
+@keyframes readyGlow { 0%,100%{box-shadow:0 0 6px rgba(46,204,113,0.3)} 50%{box-shadow:0 0 20px rgba(46,204,113,0.7)} }
+@keyframes progressShimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+@keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+@keyframes cookBubble { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+
+/* ============================================
+   TOAST SYSTEM (HUD layer)
+   ============================================ */
+.toast-container {
+  position:fixed; top:60px; right:10px; z-index:var(--layer-ui);
+  display:flex; flex-direction:column; gap:5px;
+  pointer-events:none; max-width:280px;
+}
+.toast {
+  padding:7px 14px; border-radius:10px; font-size:0.75rem; font-weight:600;
+  color:#fff; animation:slideInRight 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  box-shadow:0 3px 12px rgba(0,0,0,0.25); display:flex; align-items:center; gap:5px;
+  pointer-events:auto; backdrop-filter:blur(6px);
+}
+.toast--exit { animation:slideOutRight 0.25s ease forwards; }
+.toast--money { background:linear-gradient(135deg,rgba(243,156,18,0.92),rgba(211,84,0,0.92)); border:1px solid rgba(255,215,0,0.4); }
+.toast--xp { background:linear-gradient(135deg,rgba(142,68,173,0.92),rgba(155,89,182,0.92)); border:1px solid rgba(187,143,206,0.3); }
+.toast--success { background:linear-gradient(135deg,rgba(39,174,96,0.92),rgba(46,204,113,0.92)); border:1px solid rgba(46,204,113,0.3); }
+.toast--danger { background:linear-gradient(135deg,rgba(192,57,43,0.92),rgba(231,76,60,0.92)); border:1px solid rgba(231,76,60,0.3); }
+.toast--info { background:linear-gradient(135deg,rgba(41,128,185,0.92),rgba(52,152,219,0.92)); border:1px solid rgba(52,152,219,0.3); }
+.toast--levelup { background:linear-gradient(135deg,rgba(243,156,18,0.95),rgba(231,76,60,0.95)); border:2px solid var(--gold); font-size:0.9rem; font-weight:700; box-shadow:0 0 16px rgba(255,215,0,0.3); }
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 480px) {
+  .toast-container { top:50px; right:6px; max-width:240px; }
+  .toast { font-size:0.65rem; padding:5px 10px; }
+}

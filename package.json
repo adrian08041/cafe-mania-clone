@@ -1,0 +1,29 @@
+{
+  "name": "cafe-mania",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Café Mania - Jogo web de gerenciamento de cafeteria inspirado no clássico do Orkut",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@pixi/react": "^8.0.5",
+    "howler": "^2.2.4",
+    "immer": "^11.1.4",
+    "pixi.js": "^8.16.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "zustand": "^5.0.11"
+  },
+  "devDependencies": {
+    "@types/howler": "^2.2.12",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.4",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1"
+  }
+}
