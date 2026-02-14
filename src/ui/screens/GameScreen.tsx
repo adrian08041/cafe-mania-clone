@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback, useState } from "react";
+import { useEffect, useState } from "react";
 import { useGameStore } from "../../stores/gameStore";
 import { usePlayerStore } from "../../stores/playerStore";
 import { getRecipesForLevel } from "../../data/recipes";
@@ -15,11 +15,23 @@ import { RecipeModal } from "../modals/RecipeModal";
 import { LevelUpModal } from "../modals/LevelUpModal";
 import { ShopOverlay } from "../components/ShopOverlay";
 
+// Define stable configs outside component to avoid re-initialization
+const GAME_SCENES = [BootScene, GameScene, UIScene];
+const GAME_CONFIG = { backgroundColor: "#81D4FA" };
+
 /* =============================================
    MAIN SCREEN
 ============================================= */
 export function GameScreen() {
-  const stores = useGameStore();
+  // Selector-based subscription to avoid unnecessary re-renders
+  const phase = useGameStore((s) => s.phase);
+  const selectedStoveId = useGameStore((s) => s.selectedStoveId);
+  const pendingLevelUp = useGameStore((s) => s.pendingLevelUp);
+  const pendingUnlocks = useGameStore((s) => s.pendingUnlocks);
+
+  // Need actions without subscription
+  const stores = useGameStore.getState();
+
   const player = usePlayerStore();
 
   // Create MainScene instance once?
@@ -27,13 +39,13 @@ export function GameScreen() {
   // Passing class is safer for restarts.
 
   useEffect(() => {
-    if (stores.phase === "playing") {
+    if (phase === "playing") {
       useGameStore.getState().initStoves(player.getStoveCount());
       useGameStore.getState().initCounters(player.getCounterCount());
       useGameStore.getState().initTables(player.getTableCount());
       useGameStore.getState().initWaiters(2);
     }
-  }, [stores.phase]);
+  }, [phase]);
 
   const [toasts, setToasts] = useState<
     { id: number; text: string; type: string }[]
@@ -51,7 +63,7 @@ export function GameScreen() {
   }, []);
 
   const handleRecipe = (r: Recipe) => {
-    if (stores.selectedStoveId && selectRecipe(stores.selectedStoveId, r.id)) {
+    if (selectedStoveId && selectRecipe(selectedStoveId, r.id)) {
       // Toast handles locally here too if we want, or just let store update reflect
       // toast(`Cozinhando ${r.name}`, "info"); // We can just emit event or local add
       setToasts((p) => [
@@ -76,10 +88,8 @@ export function GameScreen() {
       }}
     >
       {/* PHASER LAYER */}
-      <PhaserGame
-        scene={[BootScene, GameScene, UIScene]}
-        config={{ backgroundColor: "#81D4FA" }}
-      />
+      {/* PHASER LAYER */}
+      <PhaserGame scene={GAME_SCENES} config={GAME_CONFIG} />
 
       {/* HUD & Modals */}
       {/* Top Bar - Identical to Image */}
@@ -304,7 +314,7 @@ export function GameScreen() {
         </div>
       </div>
 
-      {stores.phase !== "shop" && (
+      {phase !== "shop" && (
         <div
           style={{
             position: "absolute",
@@ -361,7 +371,7 @@ export function GameScreen() {
         ))}
       </div>
 
-      {stores.selectedStoveId && (
+      {selectedStoveId && (
         <RecipeModal
           recipes={getRecipesForLevel(player.getLevel())} // Fixed: pass recipes directly
           moedas={player.currency.moedas}
@@ -369,16 +379,16 @@ export function GameScreen() {
           onClose={() => stores.setSelectedStove(null)}
         />
       )}
-      {stores.pendingLevelUp && (
+      {pendingLevelUp && (
         <LevelUpModal
-          level={stores.pendingLevelUp}
-          unlocks={stores.pendingUnlocks}
+          level={pendingLevelUp}
+          unlocks={pendingUnlocks}
           onClose={() => stores.setPendingLevelUp(null, [])}
         />
       )}
 
       {/* Shop Overlay - Adicionado se o usuário precisar */}
-      {stores.phase === "shop" && (
+      {phase === "shop" && (
         <ShopOverlay onClose={() => stores.setPhase("playing")} />
       )}
     </div>

@@ -1,8 +1,8 @@
 import { useGameStore } from "../../stores/gameStore";
 import { usePlayerStore } from "../../stores/playerStore";
 import { getRecipeById } from "../../data/recipes";
-import { getUnlocksAtLevel } from "../../data/levels";
 import type { Customer } from "../../types/game";
+import { getRecipesForLevel } from "../../data/recipes";
 
 let idCounter = 0;
 function genId(prefix: string): string {
@@ -74,6 +74,7 @@ export function spawnCustomer(): Customer | null {
     maxPatience: 35,
     eatingTime: 5 + Math.random() * 5, // 5-10 seconds to eat
     arrivedAt: Date.now(),
+    wantsRecipeId: null,
   };
 
   useGameStore.getState().addCustomer(customer);
@@ -98,7 +99,17 @@ export function processCustomer(
       // Tentar achar uma mesa
       const tableId = seatCustomer(customerId);
       if (tableId) {
-        updateCustomer(customerId, { status: "seated", tableId });
+        // Pick random recipe
+        const level = usePlayerStore.getState().getLevel();
+        const recipes = getRecipesForLevel(level);
+        const randomRecipe =
+          recipes[Math.floor(Math.random() * recipes.length)];
+
+        updateCustomer(customerId, {
+          status: "seated",
+          tableId,
+          wantsRecipeId: randomRecipe?.id || "cafe-expresso", // fallback
+        });
       } else {
         // Sem mesa → cliente vai embora furioso
         updateCustomer(customerId, { status: "leaving-angry" });

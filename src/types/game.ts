@@ -122,6 +122,8 @@ export interface Customer {
   eatingTime: number;
   /** Timestamp de chegada */
   arrivedAt: number;
+  /** Receita que o cliente deseja */
+  wantsRecipeId: string | null;
 }
 
 // --- Moedas ---

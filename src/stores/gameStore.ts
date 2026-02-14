@@ -39,7 +39,7 @@ interface GameState {
   counters: Counter[];
   initCounters: (count: number) => void;
   addToCounter: (recipeId: string, servings: number) => boolean;
-  consumeFromCounter: () => string | null; // returns recipeId if food available
+  consumeFromCounter: (counterId?: string) => string | null; // returns recipeId if food available
 
   // --- Mesas ---
   tables: Table[];
@@ -285,23 +285,38 @@ export const useGameStore = create<GameState>((set, get) => ({
     return false;
   },
 
-  consumeFromCounter: () => {
+  consumeFromCounter: (counterId?: string) => {
     const s = get();
-    const counterWithFood = s.counters.find(
-      (c) => c.recipeId !== null && c.servingsLeft > 0,
-    );
+    let counterWithFood: Counter | undefined;
+
+    if (counterId) {
+      counterWithFood = s.counters.find(
+        (c) => c.id === counterId && c.recipeId !== null && c.servingsLeft > 0,
+      );
+    }
+
+    if (!counterWithFood) {
+      // Fallback: Default logic (any counter)
+      counterWithFood = s.counters.find(
+        (c) => c.recipeId !== null && c.servingsLeft > 0,
+      );
+    }
+
     if (!counterWithFood || !counterWithFood.recipeId) return null;
 
     const recipeId = counterWithFood.recipeId;
+    const targetId = counterWithFood.id;
 
     set((state) => ({
       counters: state.counters.map((c) => {
-        if (c.id !== counterWithFood.id) return c;
+        if (c.id !== targetId) return c;
         const newServings = c.servingsLeft - 1;
-        // Preserve position
-        return newServings <= 0
-          ? { ...createCounter(c.id, c.x, c.y) }
-          : { ...c, servingsLeft: newServings };
+        // Check if finished
+        if (newServings <= 0) {
+          // Keep position, clear recipe
+          return { ...c, recipeId: null, servingsLeft: 0 };
+        }
+        return { ...c, servingsLeft: newServings };
       }),
     }));
 
