@@ -171,7 +171,8 @@ export interface Waiter {
   x: number;
   y: number;
   status: WaiterStatus;
-  targetId: string | null; // ID of counter or customer/table
+  targetId: string | null; // Current movement target
+  servingCustomerId: string | null; // The customer being served
   carrying: string | null; // Recipe ID
 }
 

@@ -101,6 +101,18 @@ function createTable(id: string, x: number, y: number): Table {
   return { id, isOccupied: false, customerId: null, x, y };
 }
 
+function createWaiter(id: string, x: number, y: number): Waiter {
+  return {
+    id,
+    x,
+    y,
+    status: "idle",
+    targetId: null,
+    servingCustomerId: null,
+    carrying: null,
+  };
+}
+
 export const useGameStore = create<GameState>((set, get) => ({
   phase: "menu",
   selectedStoveId: null,
@@ -114,6 +126,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   counters: [createCounter("counter-1", 2, 1)],
   tables: [createTable("table-1", 4, 4), createTable("table-2", 4, 7)],
   decorations: [], // Inicialmente vazio
+  waiters: [],
   customers: [],
 
   setPhase: (phase) => set({ phase }),
@@ -340,6 +353,24 @@ export const useGameStore = create<GameState>((set, get) => ({
     });
   },
 
+  // --- Garçons ---
+  initWaiters: (count) => {
+    const s = get();
+    if (s.waiters.length < count) {
+      const newWaiters = [...s.waiters];
+      for (let i = s.waiters.length; i < count; i++) {
+        newWaiters.push(createWaiter(`waiter-${i + 1}`, 1, 1)); // Spawn at 1,1
+      }
+      set({ waiters: newWaiters });
+    }
+  },
+
+  updateWaiter: (id, update) => {
+    set((s) => ({
+      waiters: s.waiters.map((w) => (w.id === id ? { ...w, ...update } : w)),
+    }));
+  },
+
   // --- Clientes ---
   addCustomer: (customer) =>
     set((s) => ({ customers: [...s.customers, customer] })),
@@ -374,6 +405,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       counters: [createCounter("counter-1", 2, 1)],
       tables: [createTable("table-1", 4, 4), createTable("table-2", 4, 7)],
       decorations: [],
+      waiters: [],
       customers: [],
       selectedStoveId: null,
       pendingLevelUp: null,

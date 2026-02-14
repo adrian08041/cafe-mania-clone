@@ -85,15 +85,9 @@ export function processCustomer(
   customerId: string,
   deltaSeconds: number,
 ): void {
-  const {
-    customers,
-    seatCustomer,
-    updateCustomer,
-    removeCustomer,
-    freeTable,
-    consumeFromCounter,
-  } = useGameStore.getState();
-  const { addMoedas, addXp, addPopularity, losePopularity, updateStats } =
+  const { customers, seatCustomer, updateCustomer, removeCustomer, freeTable } =
+    useGameStore.getState();
+  const { addPopularity, losePopularity, updateStats } =
     usePlayerStore.getState();
 
   const customer = customers.find((c) => c.id === customerId);
@@ -119,7 +113,7 @@ export function processCustomer(
     }
 
     case "seated": {
-      // Esperando comida no balcão
+      // Esperando comida (agora servida pelo garçom)
       const newPatience = customer.patience - deltaSeconds;
 
       if (newPatience <= 0) {
@@ -135,42 +129,8 @@ export function processCustomer(
         return;
       }
 
-      // Tentar consumir comida do balcão
-      const recipeId = consumeFromCounter();
-      if (recipeId) {
-        const recipe = getRecipeById(recipeId);
-        updateCustomer(customerId, {
-          status: "eating",
-          patience: newPatience,
-          eatingTime: 4 + Math.random() * 4,
-        });
-
-        // Ganhar dinheiro e XP
-        if (recipe) {
-          addMoedas(recipe.sellPrice);
-          const newLevel = addXp(recipe.xp);
-
-          updateStats({
-            totalMoneyEarned:
-              usePlayerStore.getState().stats.totalMoneyEarned +
-              recipe.sellPrice,
-            totalCustomersServed:
-              usePlayerStore.getState().stats.totalCustomersServed + 1,
-          });
-
-          // Level up!
-          if (newLevel > 0) {
-            const unlocks = getUnlocksAtLevel(newLevel);
-            if (unlocks) {
-              useGameStore
-                .getState()
-                .setPendingLevelUp(newLevel, unlocks.unlocks);
-            }
-          }
-        }
-      } else {
-        updateCustomer(customerId, { patience: newPatience });
-      }
+      // A lógica de servir agora está no WaiterSystem.ts
+      updateCustomer(customerId, { patience: newPatience });
       break;
     }
 
